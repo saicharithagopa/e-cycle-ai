@@ -66,16 +66,50 @@ class ScoringRule(Base):
     description: Mapped[str] = mapped_column(Text, default="")
 
 
+class DeviceModel(Base):
+    """One catalog entry: the device data fetched from a model number.
+
+    Seeded from catalog.CATALOG at startup. model_key is the normalized
+    model number (upper-cased, no spaces/dashes) and is unique, so lookups
+    are case- and punctuation-insensitive.
+    """
+
+    __tablename__ = "device_models"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    model_number: Mapped[str] = mapped_column(String(64))  # as printed on the device
+    model_key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    device_class: Mapped[str] = mapped_column(String(64))
+    brand: Mapped[str] = mapped_column(String(64))
+    display_name: Mapped[str] = mapped_column(String(128))
+    release_year: Mapped[int] = mapped_column(Integer)
+
+
 class Assessment(Base):
-    """One user assessment: image (never persisted) plus condition facts."""
+    """One user assessment: image (never persisted) plus condition facts.
+
+    The optional detail fields (battery health, brand, hardware specs,
+    symptoms, accessories) were added in Milestone 3 to enrich scoring;
+    they are all nullable/defaulted so the original three-fact flow is
+    unchanged when users skip them.
+    """
 
     __tablename__ = "assessments"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     device_class: Mapped[str] = mapped_column(String(64), index=True)
+    model_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
     age_years: Mapped[int] = mapped_column(Integer)
     powers_on: Mapped[bool] = mapped_column()
     condition: Mapped[str] = mapped_column(String(64))
+    battery_health: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    brand: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    storage_gb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    ram_gb: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    water_damage: Mapped[bool] = mapped_column(default=False)
+    data_wiped: Mapped[bool] = mapped_column(default=False)
+    symptoms_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    accessories_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     image_deleted: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Cycle AI — What should you do with your old device?</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: #f2f7f2; color: #1e293b; min-height: 100vh; }
+  header { background: linear-gradient(120deg, #14532d, #16a34a); color: #fff;
+           padding: 28px 20px 22px; text-align: center; }
+  header h1 { font-size: 30px; letter-spacing: .3px; }
+  header h1 .leaf { font-size: 30px; }
+  header p { opacity: .92; margin-top: 6px; font-size: 15px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px;
+          display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: #fff; border-radius: 16px; padding: 22px;
+          box-shadow: 0 4px 18px rgba(20, 83, 45, .10); }
+  .card h2 { font-size: 18px; margin-bottom: 4px; color: #14532d; }
+  .card .sub { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+  .drop { border: 2px dashed #86c79b; border-radius: 12px; padding: 18px;
+          text-align: center; cursor: pointer; transition: .15s; background: #f7fcf7; }
+  .drop:hover, .drop.over { border-color: #16a34a; background: #ecfdf5; }
+  .drop .big { font-size: 34px; }
+  .drop p { font-size: 14px; color: #475569; margin-top: 6px; }
+  .drop img { max-width: 100%; max-height: 220px; border-radius: 10px; display: none; margin: 0 auto; }
+  .field { margin-top: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+  .field input[type=number], .field select { width: 100%; padding: 10px 12px; font-size: 15px;
+          border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+  .toggle { display: flex; align-items: center; gap: 10px; }
+  .toggle input { width: 20px; height: 20px; accent-color: #16a34a; }
+  button.go { width: 100%; margin-top: 22px; padding: 14px; font-size: 16px; font-weight: 700;
+          color: #fff; background: #16a34a; border: none; border-radius: 12px; cursor: pointer; transition: .15s; }
+  button.go:hover { background: #15803d; }
+  button.go:disabled { background: #94a3b8; cursor: wait; }
+  .privacy { font-size: 12px; color: #64748b; text-align: center; margin-top: 12px; }
+  details.more { margin-top: 18px; border: 1px solid #d9e8dc; border-radius: 12px; padding: 12px 14px; background: #fbfdfb; }
+  details.more summary { cursor: pointer; font-weight: 700; font-size: 14px; color: #14532d; }
+  details.more .field:first-of-type { margin-top: 14px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 6px; }
+  .checks label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; color: #334155; }
+  .checks input { width: 17px; height: 17px; accent-color: #16a34a; }
+  .rangeRow { display: flex; align-items: center; gap: 12px; }
+  .rangeRow input[type=range] { flex: 1; accent-color: #16a34a; }
+  .rangeRow output { font-weight: 700; min-width: 44px; text-align: right; }
+  .notsure { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #64748b; }
+  .notsure input { width: 16px; height: 16px; accent-color: #16a34a; }
+  /* result */
+  .empty { text-align: center; color: #94a3b8; padding: 60px 10px; font-size: 15px; }
+  .empty .big { font-size: 44px; display: block; margin-bottom: 10px; }
+  .result { display: none; }
+  .badge { display: inline-block; padding: 6px 16px; border-radius: 999px; color: #fff;
+           font-weight: 800; font-size: 15px; letter-spacing: .5px; }
+  .badge.repair { background: #2563eb; } .badge.reuse { background: #16a34a; } .badge.recycle { background: #d97706; }
+  .device { font-size: 22px; font-weight: 700; margin-top: 10px; }
+  .conf { color: #64748b; font-size: 14px; }
+  .scoreRow { display: flex; align-items: center; gap: 22px; margin: 18px 0 6px; }
+  .ring { position: relative; width: 128px; height: 128px; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .num { position: absolute; inset: 0; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; }
+  .ring .num b { font-size: 30px; line-height: 1; }
+  .ring .num span { font-size: 11px; color: #64748b; }
+  .factors { flex: 1; }
+  .factor { margin-bottom: 10px; }
+  .factor .lab { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #16a34a; border-radius: 999px;
+           width: 0; transition: width .8s ease; }
+  .expl { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+          padding: 14px; font-size: 14px; line-height: 1.55; margin-top: 14px; }
+  .meta { font-size: 12px; color: #94a3b8; margin-top: 12px; text-align: right; }
+  .error { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+           border-radius: 12px; padding: 14px; font-size: 14px; margin-top: 14px; }
+  footer { text-align: center; color: #94a3b8; font-size: 12px; padding-bottom: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="leaf">♻️</span> E-Cycle AI</h1>
+  <p>Photograph your old device — get a smart Repair · Reuse · Recycle recommendation in seconds.</p>
+</header>
+
+<div class="wrap">
+  <!-- INPUT -->
+  <section class="card">
+    <h2>1 · Your device</h2>
+    <p class="sub">Upload a photo and tell us a little about its condition.</p>
+
+    <div class="drop" id="drop">
+      <img id="preview" alt="Your device photo">
+      <div id="dropHint">
+        <span class="big">📷</span>
+        <p><strong>Click to choose a photo</strong> or drag &amp; drop it here<br>(JPG, PNG or WebP, up to 10 MB)</p>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+
+    <div class="field">
+      <label for="age">How old is it? (years)</label>
+      <input type="number" id="age" min="0" max="50" value="4">
+    </div>
+
+    <div class="field toggle">
+      <input type="checkbox" id="powers" checked>
+      <label for="powers" style="margin:0">It still powers on</label>
+    </div>
+
+    <div class="field">
+      <label for="cond">Physical condition</label>
+      <select id="cond">
+        <option value="good">Good — works fine</option>
+        <option value="minor cosmetic damage">Minor cosmetic damage — scratches / wear</option>
+        <option value="major damage">Major damage — cracked / broken parts</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="modelNum">Model number (optional) — we fetch the device data for you</label>
+      <div style="display:flex; gap:8px">
+        <input type="text" id="modelNum" placeholder="e.g. A2442, A2172, SM-G991B" style="flex:1">
+        <button type="button" id="lookupBtn" style="padding:10px 14px; border-radius:10px; border:1px solid #16a34a; background:#f0fdf4; color:#14532d; font-weight:600; cursor:pointer">Look up 🔍</button>
+      </div>
+      <div id="modelInfo" style="display:none; margin-top:8px; padding:10px 12px; border-radius:10px; background:#f0fdf4; border:1px solid #bbf7d0; font-size:14px"></div>
+      <details style="margin-top:8px; font-size:14px">
+        <summary style="cursor:pointer; color:#14532d; font-weight:600">Where do I find my model number?</summary>
+        <ul style="margin:8px 0 0 18px; line-height:1.7">
+          <li><b>iPhone / iPad:</b> Settings → General → About → Model Number</li>
+          <li><b>Samsung / Android:</b> Settings → About phone → Model number</li>
+          <li><b>MacBook:</b> Apple menu → About This Mac — also printed on the bottom of the laptop</li>
+          <li><b>Windows laptop:</b> sticker on the bottom, or Settings → System → About</li>
+          <li><b>Any device:</b> the original box, or a sticker on the back or bottom</li>
+        </ul>
+      </details>
+    </div>
+
+    <details class="more">
+      <summary>➕ Tell us more (optional) — for a smarter recommendation</summary>
+
+      <div class="field">
+        <label for="brand">Brand</label>
+        <select id="brand">
+          <option value="">Not sure / other</option>
+          <option>Apple</option><option>Samsung</option><option>Dell</option>
+          <option>HP</option><option>Lenovo</option><option>ASUS</option>
+          <option>Acer</option><option>Microsoft</option><option>Google</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="bh">Battery health</label>
+        <div class="rangeRow">
+          <input type="range" id="bh" min="0" max="100" value="80" disabled>
+          <output id="bhVal">80%</output>
+        </div>
+        <label class="notsure"><input type="checkbox" id="bhUnknown" checked> I'm not sure</label>
+      </div>
+
+      <div class="field">
+        <label for="storage">Storage</label>
+        <select id="storage">
+          <option value="">Not sure</option>
+          <option value="64">64 GB</option><option value="128">128 GB</option>
+          <option value="256">256 GB</option><option value="512">512 GB</option>
+          <option value="1024">1 TB</option><option value="2048">2 TB</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="ram">Memory (RAM)</label>
+        <select id="ram">
+          <option value="">Not sure</option>
+          <option value="4">4 GB</option><option value="8">8 GB</option>
+          <option value="16">16 GB</option><option value="32">32 GB</option>
+          <option value="64">64 GB</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Any problems? (tick all that apply)</label>
+        <div class="checks">
+          <label><input type="checkbox" name="symptoms" value="battery drains fast"> Battery drains fast</label>
+          <label><input type="checkbox" name="symptoms" value="cracked screen"> Cracked screen</label>
+          <label><input type="checkbox" name="symptoms" value="won't charge"> Won't charge</label>
+          <label><input type="checkbox" name="symptoms" value="slow performance"> Slow performance</label>
+          <label><input type="checkbox" name="symptoms" value="keyboard or buttons faulty"> Keyboard / buttons faulty</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What's included with it?</label>
+        <div class="checks">
+          <label><input type="checkbox" name="accessories" value="charger"> Charger</label>
+          <label><input type="checkbox" name="accessories" value="cable"> Cable</label>
+          <label><input type="checkbox" name="accessories" value="case"> Case</label>
+          <label><input type="checkbox" name="accessories" value="original box"> Original box</label>
+        </div>
+      </div>
+
+      <div class="field toggle">
+        <input type="checkbox" id="water">
+        <label for="water" style="margin:0">It has water / liquid damage</label>
+      </div>
+
+      <div class="field toggle">
+        <input type="checkbox" id="wiped">
+        <label for="wiped" style="margin:0">My data is already wiped / factory reset</label>
+      </div>
+    </details>
+
+    <button class="go" id="go">Analyze my device →</button>
+    <p class="privacy">🔒 Your photo is analyzed in memory and deleted immediately — it is never stored.</p>
+    <div class="error" id="error"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card">
+    <h2>2 · Our recommendation</h2>
+    <p class="sub">Powered by the E-Cycle AI decision engine.</p>
+
+    <div class="empty" id="empty">
+      <span class="big">🌱</span>
+      Your recommendation will appear here.
+    </div>
+
+    <div class="result" id="result">
+      <span class="badge" id="badge">REUSE</span>
+      <div class="device" id="device">Laptop</div>
+      <div class="conf" id="conf">Identified with 92% confidence</div>
+
+      <div class="scoreRow">
+        <div class="ring">
+          <svg width="128" height="128">
+            <circle cx="64" cy="64" r="56" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+            <circle id="ringFg" cx="64" cy="64" r="56" fill="none" stroke="#16a34a" stroke-width="12"
+                    stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8"
+                    style="transition: stroke-dashoffset 1s ease"/>
+          </svg>
+          <div class="num"><b id="scoreNum">0</b><span>Circularity Score</span></div>
+        </div>
+        <div class="factors" id="factors"></div>
+      </div>
+
+      <div class="expl" id="expl"></div>
+      <div id="value" style="display:none; margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; font-size:16px; line-height:1.5;"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+</div>
+
+<footer>E-Cycle AI · CS 690 Group 2 · Scores are explainable estimates based on category-level device knowledge.</footer>
+
+<script>
+  const drop = document.getElementById('drop'), fileInput = document.getElementById('file'),
+        preview = document.getElementById('preview'), hint = document.getElementById('dropHint'),
+        goBtn = document.getElementById('go'), errBox = document.getElementById('error'),
+        emptyBox = document.getElementById('empty'), resultBox = document.getElementById('result');
+  let chosen = null;
+
+  drop.addEventListener('click', () => fileInput.click());
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over');
+    if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+  fileInput.addEventListener('change', () => { if (fileInput.files.length) setFile(fileInput.files[0]); });
+
+  function setFile(f) {
+    chosen = f;
+    preview.src = URL.createObjectURL(f);
+    preview.style.display = 'block';
+    hint.style.display = 'none';
+  }
+
+  function showError(msg) { errBox.textContent = msg; errBox.style.display = 'block'; }
+  function hideError() { errBox.style.display = 'none'; }
+
+  const bh = document.getElementById('bh'), bhVal = document.getElementById('bhVal'),
+        bhUnknown = document.getElementById('bhUnknown');
+  bh.addEventListener('input', () => bhVal.textContent = bh.value + '%');
+  bhUnknown.addEventListener('change', () => { bh.disabled = bhUnknown.checked; });
+
+  // Model-number lookup: fetch the device's data, show it, and fill in the brand.
+  const modelInput = document.getElementById('modelNum'),
+        lookupBtn = document.getElementById('lookupBtn'),
+        modelInfo = document.getElementById('modelInfo');
+  lookupBtn.addEventListener('click', async () => {
+    const num = modelInput.value.trim();
+    if (!num) { modelInfo.style.display = 'block';
+      modelInfo.textContent = 'Type a model number first — it is usually printed on the back of the device or under Settings → About.'; return; }
+    lookupBtn.disabled = true; lookupBtn.textContent = 'Looking up…';
+    try {
+      const res = await fetch('/api/v1/device-models/' + encodeURIComponent(num));
+      if (!res.ok) {
+        modelInfo.style.display = 'block';
+        modelInfo.textContent = 'Not in our catalog yet — no problem, just continue with the form below and we will assess it anyway.';
+        return;
+      }
+      const m = await res.json();
+      modelInfo.style.display = 'block';
+      modelInfo.innerHTML = '✅ <b>' + m.display_name + '</b> · ' + m.brand + ' · ' +
+        m.device_class.charAt(0).toUpperCase() + m.device_class.slice(1) + ' · ' + m.release_year;
+      const brandSel = document.getElementById('brand');
+      if ([...brandSel.options].some(o => o.value === m.brand || o.text === m.brand)) brandSel.value = m.brand;
+    } catch (e) {
+      modelInfo.style.display = 'block';
+      modelInfo.textContent = 'Could not reach the server. Is the app running?';
+    } finally {
+      lookupBtn.disabled = false; lookupBtn.textContent = 'Look up 🔍';
+    }
+  });
+
+  goBtn.addEventListener('click', async () => {
+    hideError();
+    if (!chosen) { showError('Please choose a photo of your device first.'); return; }
+    const fd = new FormData();
+    fd.append('image', chosen);
+    fd.append('age_years', document.getElementById('age').value || '0');
+    fd.append('powers_on', document.getElementById('powers').checked ? 'true' : 'false');
+    fd.append('condition', document.getElementById('cond').value);
+    const modelNum = document.getElementById('modelNum').value.trim();
+    if (modelNum) fd.append('model_number', modelNum);
+    // Optional details
+    const brand = document.getElementById('brand').value;
+    if (brand) fd.append('brand', brand);
+    if (!bhUnknown.checked) fd.append('battery_health', bh.value);
+    const storage = document.getElementById('storage').value;
+    if (storage) fd.append('storage_gb', storage);
+    const ram = document.getElementById('ram').value;
+    if (ram) fd.append('ram_gb', ram);
+    document.querySelectorAll('input[name="symptoms"]:checked')
+      .forEach(c => fd.append('symptoms', c.value));
+    document.querySelectorAll('input[name="accessories"]:checked')
+      .forEach(c => fd.append('accessories', c.value));
+    fd.append('water_damage', document.getElementById('water').checked ? 'true' : 'false');
+    fd.append('data_wiped', document.getElementById('wiped').checked ? 'true' : 'false');
+
+    goBtn.disabled = true; goBtn.textContent = 'Analyzing…';
+    try {
+      const res = await fetch('/api/v1/assessments/analyze', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        showError(res.status === 422
+          ? 'Sorry — that was not accepted. Check the age is between 0 and 50, and the photo shows a supported device (laptop, phone, tablet, charger or battery).'
+          : 'Something went wrong with that photo. Please try a clear JPG or PNG image (max 10 MB).');
+        return;
+      }
+      render(data);
+    } catch (e) {
+      showError('Could not reach the server. Is the app running?');
+    } finally {
+      goBtn.disabled = false; goBtn.textContent = 'Analyze my device →';
+    }
+  });
+
+  function render(d) {
+    emptyBox.style.display = 'none';
+    resultBox.style.display = 'block';
+    const path = (d.pathway || 'reuse').toLowerCase();
+    const badge = document.getElementById('badge');
+    badge.textContent = path.toUpperCase();
+    badge.className = 'badge ' + path;
+    document.getElementById('device').textContent =
+      d.predicted_class.charAt(0).toUpperCase() + d.predicted_class.slice(1);
+    document.getElementById('conf').textContent =
+      'Identified with ' + Math.round(d.confidence * 100) + '% confidence';
+
+    const score = Math.round(d.circularity_score);
+    document.getElementById('scoreNum').textContent = score;
+    const C = 351.8;
+    document.getElementById('ringFg').style.strokeDashoffset = C * (1 - score / 100);
+
+    const names = { repairability: 'Repairability', reuse: 'Reuse potential',
+                    recyclability: 'Recyclability', recovery: 'Material recovery' };
+    const box = document.getElementById('factors');
+    box.innerHTML = '';
+    for (const k of Object.keys(names)) {
+      const v = Math.round((d.factors[k] || 0) * 100);
+      const row = document.createElement('div');
+      row.className = 'factor';
+      row.innerHTML = '<div class="lab"><span>' + names[k] + '</span><b>' + v + '%</b></div>' +
+                      '<div class="bar"><i style="width:' + v + '%"></i></div>';
+      box.appendChild(row);
+    }
+    setTimeout(() => box.querySelectorAll('.bar i').forEach(i => i.style.width = i.style.width), 30);
+
+    document.getElementById('expl').textContent = d.explanation;
+    const valBox = document.getElementById('value');
+    if (d.estimated_value_usd != null) {
+      valBox.style.display = 'block';
+      valBox.textContent = 'Fair value estimate: $' + d.estimated_value_usd +
+        '  ($' + d.value_low_usd + ' – $' + d.value_high_usd + '). ' + (d.value_note || '');
+    } else {
+      valBox.style.display = 'none';
+    }
+    document.getElementById('meta').textContent =
+      'model ' + d.model_version + ' · knowledge v' + d.knowledge_version + ' · scoring v' + d.scoring_version;
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>

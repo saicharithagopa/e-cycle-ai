@@ -8,9 +8,10 @@ import json
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .catalog import CATALOG, normalize_model_number
 from .db import Base, engine
 from .decision.engine import FACTOR_WEIGHTS, SCORING_VERSION
-from .models import DeviceClass, DeviceProfile, ScoringRule
+from .models import DeviceClass, DeviceModel, DeviceProfile, ScoringRule
 
 KNOWLEDGE_VERSION = "0.2.0"
 
@@ -50,6 +51,22 @@ _LAPTOP_PROFILE = {
 
 def seed_db(db: Session) -> None:
     """Insert seed data only when the tables are empty."""
+    # Device-model catalog: seeded independently, so it also lands on
+    # databases created before this feature existed.
+    if db.execute(select(DeviceModel)).first() is None:
+        for model_number, device_class, brand, display_name, release_year in CATALOG:
+            db.add(
+                DeviceModel(
+                    model_number=model_number,
+                    model_key=normalize_model_number(model_number),
+                    device_class=device_class,
+                    brand=brand,
+                    display_name=display_name,
+                    release_year=release_year,
+                )
+            )
+        db.commit()
+
     if db.execute(select(DeviceClass)).first() is not None:
         return
 
