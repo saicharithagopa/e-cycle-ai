@@ -28,7 +28,7 @@ The final classroom build is verified locally:
 - the database initialises on startup; and
 - the web form and API run from one FastAPI process.
 
-Known limits are listed near the end of this README. In particular, user accounts and a trained image recognizer are not part of the current build. AWS Elastic Beanstalk deployment files are included so the classroom build can run online until grading is complete.
+Known limits are listed near the end of this README. In particular, user accounts and a trained image recognizer are not part of the current build. The classroom build is live on AWS Elastic Beanstalk at http://e-cycle-ai-env.eba-rfwwpjan.us-east-1.elasticbeanstalk.com and will stay online until grading is complete.
 
 ## Features
 
@@ -252,7 +252,9 @@ eb open
 eb health
 ```
 
-Test the public URL, `/health`, `/docs`, model lookup, both demo cases, invalid-file handling, and invalid-number handling. Add the real AWS URL to the presentation and submission, and keep the environment online until grading is complete. After the grade is received, terminate the environment to stop charges:
+Live classroom URL: http://e-cycle-ai-env.eba-rfwwpjan.us-east-1.elasticbeanstalk.com
+
+Test the public URL, `/health`, `/docs`, model lookup, both demo cases, invalid-file handling, and invalid-number handling. Keep the environment online until grading is complete. After the grade is received, terminate the environment to stop charges:
 
 ```bash
 eb terminate e-cycle-ai-env
@@ -269,7 +271,7 @@ Current protections include request validation, upload type and size checks, ORM
 ## Known limits
 
 - no user accounts or per-user ownership;
-- no public cloud deployment;
+- classroom HTTP deployment only; production needs HTTPS and a custom domain;
 - no trained image recognizer yet;
 - a small starter model catalog;
 - rule-based rather than live marketplace valuation; and
@@ -277,7 +279,7 @@ Current protections include request validation, upload type and size checks, ORM
 
 ## Roadmap
 
-1. Push the final code and this README to GitHub and confirm CI.
+1. Confirm CI on GitHub for the final pushed commit.
 2. Add user accounts with hashed passwords, token sessions, and ownership checks.
 3. Keep the AWS Elastic Beanstalk classroom deployment online until grading is complete, then move to HTTPS hosting with a hosted database for production.
 4. Collect labelled device photos and train/evaluate a real recognizer.
